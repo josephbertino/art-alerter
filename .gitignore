@@ -1,0 +1,30 @@
+# Configuration with sensitive data
+config.json
+
+# Log files
+*.log
+art_alerter.log
+
+# Fcron spool directory (system-wide, not tracked)
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
