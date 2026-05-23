@@ -107,9 +107,14 @@ System prompt injects today's date and 3-month cutoff date. Key instructions:
 - Never include an exhibition you are confident ended before today
 - After searching, call report_exhibitions with your findings (empty list if none qualify)
 
-When API returns `stop_reason="tool_use"` with `name="report_exhibitions"`,
-extract `tool_use_block.input["exhibitions"]`. Wrap entire method in try/except —
-on any error, log and return [].
+When API returns, check `stop_reason == "tool_use"` and that a block with
+`name="report_exhibitions"` is present in the response content. If either
+check fails (Claude responded with prose instead of a tool call), log
+`"[artist] — Claude did not call report_exhibitions, skipping"` and return [].
+Otherwise extract `tool_use_block.input["exhibitions"]`. Do NOT send a
+tool_result back — the conversation ends here. After extracting the list,
+inject `{"artist": artist_name}` into each exhibition dict before returning.
+Wrap entire method in try/except — on any error, log and return [].
 
 **Patterns:** Anthropic SDK tool use pattern; system prompt with injected dates.
 
@@ -120,10 +125,11 @@ on any error, log and return [].
 - [ ] Fuzzy date mid-range (e.g. "Jan – Mar 2027", today = Feb 2): exhibition included
 - [ ] No end date listed, start date upcoming: exhibition included
 - [ ] Exhibition clearly ended months ago: not present in output
+- [ ] Claude returns prose instead of tool call: logs warning, returns [], does not crash
 
 **Verification:** Run manually for one artist, inspect returned list — all venues in
 NY/CT/NJ/Philadelphia, no exhibitions clearly in the past, fuzzy-dated current
-shows present.
+shows present, each dict contains an `artist` key.
 
 **Planning-time unknowns:** None.
 
@@ -144,7 +150,8 @@ grouped by artist.
 **Approach:** Pure function — takes a list, returns an HTML string (or None if list
 is empty). Groups exhibitions by artist. Each artist gets a section header. Each
 exhibition shows: title, venue, city/state, dates (as-listed string), and a
-hyperlinked URL. Uses stdlib string formatting only — no external templating
+hyperlinked URL. If `url` is empty or None, render the venue as plain text —
+no anchor tag. Uses stdlib string formatting only — no external templating
 library. Displays the `dates` field exactly as returned by Claude (human-readable,
 not parsed).
 
@@ -212,7 +219,8 @@ logging and a 60-second delay between per-artist API calls.
 configure logging → art_alerter.log + stdout
 log run-start header with timestamp
 
-load artists from artists.txt → exit cleanly if empty or missing
+load artists from artists.txt → strip each line, skip blank/whitespace-only lines
+                             → exit cleanly if file missing or no valid artists remain
 
 all_exhibitions = []
 for each artist:
@@ -244,6 +252,7 @@ Logging format: `YYYY-MM-DD HH:MM:SS | LEVEL | message`
 - [ ] One artist fails API call: remaining artists continue, failure logged per-artist
 - [ ] All artists return empty: no email sent, log records "no exhibitions found"
 - [ ] artists.txt missing: exits with clear log error, no crash
+- [ ] artists.txt contains blank lines: blank lines skipped, valid artists processed normally
 
 **Verification:** Full end-to-end run against real artist list. Inspect
 `art_alerter.log` for correct timestamped structure. Confirm email received.
