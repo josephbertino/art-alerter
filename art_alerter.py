@@ -285,3 +285,80 @@ class EmailSender:
             server.send_message(msg)
 
         logger.info(f"Email sent — subject: {subject}")
+
+
+# ---------------------------------------------------------------------------
+# Unit 5: Orchestration
+# ---------------------------------------------------------------------------
+
+def load_artists(path: str) -> list[str]:
+    if not os.path.exists(path):
+        logger.error(f"Artists file not found: {path}")
+        return []
+    with open(path, encoding="utf-8") as f:
+        artists = [line.strip() for line in f if line.strip()]
+    if not artists:
+        logger.error(f"No artists found in {path}")
+    return artists
+
+
+def load_config(path: str) -> dict:
+    if not os.path.exists(path):
+        logger.error(
+            f"Config file not found: {path} — copy config.json.example and fill in your credentials"
+        )
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def main() -> None:
+    logger.info("=" * 60)
+    logger.info("Art Alerter — run started")
+    logger.info("=" * 60)
+
+    config = load_config(CONFIG_FILE)
+    if not config:
+        return
+
+    artists = load_artists(ARTISTS_FILE)
+    if not artists:
+        return
+
+    logger.info(f"Loaded {len(artists)} artist(s) from {ARTISTS_FILE}")
+
+    finder = ExhibitionFinder(config)
+    sender = EmailSender(config)
+    all_exhibitions: list[dict] = []
+    failed: list[str] = []
+
+    for i, artist in enumerate(artists):
+        if i > 0:
+            logger.info(f"Waiting {REQUEST_DELAY_SECONDS}s before next request...")
+            time.sleep(REQUEST_DELAY_SECONDS)
+
+        exhibitions = finder.search(artist)
+        if exhibitions:
+            logger.info(f"{artist} → {len(exhibitions)} exhibition(s)")
+            all_exhibitions.extend(exhibitions)
+        else:
+            logger.info(f"{artist} → 0 exhibition(s)")
+
+    logger.info("-" * 60)
+    logger.info(
+        f"Run complete — {len(all_exhibitions)} total exhibition(s) across "
+        f"{len(artists) - len(failed)} artist(s) searched"
+    )
+
+    html = build_html_email(all_exhibitions)
+
+    try:
+        sender.send(html, len(all_exhibitions))
+    except Exception as e:
+        logger.error(f"Failed to send email: {e}")
+
+    logger.info("=" * 60)
+
+
+if __name__ == "__main__":
+    main()
