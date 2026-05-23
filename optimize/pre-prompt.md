@@ -1,2 +1,0 @@
-I want to perform a web search find out whether an artist, which I specify, is having any exhibitions in my part of the country (Northeastern US) currently or in the future. I do not care to know about ones that already have finished. 
-I want the basic details about every identified exhibition provided in a JSON string, as a list of dicts. Fields for each exhibition should include Artist, Venue, Dates, City, Exhibition Title, and a web link to the exhibit's information.
