@@ -1,4 +1,5 @@
 config.json
+artists.txt
 art_alerter.log
 .last_run
 __pycache__/

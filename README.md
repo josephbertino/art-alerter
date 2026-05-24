@@ -44,15 +44,21 @@ Edit `config.json` with your real credentials:
 
 `config.json` is gitignored and will never be committed.
 
-### 4. Edit your artist watchlist
+### 4. Set up your artist watchlist
 
-Edit `artists.txt` — one artist name per line. Blank lines are ignored. Prefix a line with `#` to comment it out without deleting it:
+```bash
+cp artists.txt.example artists.txt
+```
+
+Edit `artists.txt` with your own list — one artist name per line. Blank lines are ignored. Prefix a line with `#` to comment it out without deleting it:
 
 ```
 Ed Ruscha
 Julie Mehretu
 # Donald Judd     ← skipped, won't be searched this run
 ```
+
+`artists.txt` is gitignored and will never be committed.
 
 ### 5. Run manually to verify
 
