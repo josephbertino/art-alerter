@@ -98,10 +98,10 @@ fcrontab -e
 Add this line (update the path to match your repo location):
 
 ```
-@ 30d /path/to/art-alerter/run_art_alerter.sh
+@ 60d /path/to/art-alerter/run_art_alerter.sh
 ```
 
-- `@ 30d` means "run every 30 days; if the machine was off when it was due, run at next opportunity"
+- `@ 60d` means "run every 60 days; if the machine was off when it was due, run at next opportunity"
 - `run_art_alerter.sh` activates the venv and runs the script — no manual activation needed
 
 Save and verify:
