@@ -1,117 +1,63 @@
 # Art Alerter
 
-Searches the web for current and upcoming art exhibitions featuring artists on your personal watchlist, then emails you a monthly HTML digest. Covers solo shows, group exhibitions, and thematic surveys within reach of NYC: New York State, Connecticut, New Jersey, and Philadelphia.
+Searches the web for current and upcoming art exhibitions featuring artists on your personal watchlist, then emails you a bimonthly HTML digest. Covers solo shows, group exhibitions, and thematic surveys within reach of NYC: New York State, Connecticut, New Jersey, and Philadelphia.
 
 ---
 
-## Setup
-
-### 1. Install dependencies
+## Quick start
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+./setup.sh
 ```
 
-### 2. Get credentials
+The setup script handles everything: virtual environment, dependencies, credentials, artist watchlist, and scheduling. You'll be prompted for your Anthropic API key and Gmail app password, then offered a test run.
 
-**Anthropic API key**
-1. Go to [console.anthropic.com](https://console.anthropic.com)
-2. API Keys → Create Key
-3. Copy the key (you won't be able to see it again)
+**You'll need before running:**
+- **Anthropic API key** → [console.anthropic.com](https://console.anthropic.com) → API Keys → Create Key
+- **Gmail app password** → Google Account → Security → 2-Step Verification → App passwords → Create
 
-**Gmail app password**
-1. Go to your Google Account → Security → 2-Step Verification → App passwords
-2. Create a new app password for "Mail"
-3. Copy the 16-character password
+---
 
-### 3. Create config.json
+## Your artist watchlist
 
-```bash
-cp config.json.example config.json
-```
-
-Edit `config.json` with your real credentials:
-
-```json
-{
-  "anthropic_api_key": "sk-ant-...",
-  "gmail_address": "you@gmail.com",
-  "gmail_app_password": "xxxx xxxx xxxx xxxx"
-}
-```
-
-`config.json` is gitignored and will never be committed.
-
-### 4. Set up your artist watchlist
-
-```bash
-cp artists.txt.example artists.txt
-```
-
-Edit `artists.txt` with your own list — one artist name per line. Blank lines are ignored. Prefix a line with `#` to comment it out without deleting it:
+Edit `artists.txt` — one name per line. Blank lines are ignored. Prefix with `#` to skip an artist without removing them:
 
 ```
 Ed Ruscha
 Julie Mehretu
-# Donald Judd     ← skipped, won't be searched this run
+# Donald Judd     ← skipped this run
 ```
 
-`artists.txt` is gitignored and will never be committed.
+`artists.txt` is gitignored and never committed.
 
-### 5. Run manually to verify
+---
+
+## How it runs
+
+Art Alerter fires automatically every 60 days via macOS launchd. The scheduler checks daily at 9am; if your Mac was off on the due date, it catches up the next morning when you open it.
+
+To run manually at any time:
 
 ```bash
 source .venv/bin/activate
 python3 art_alerter.py
 ```
 
-The run takes roughly 1 minute per artist (conservative rate limiting). Results are logged to `art_alerter.log` and stdout. An HTML digest is emailed when exhibitions are found.
-
----
-
-## Scheduling with launchd
-
-launchd is macOS's built-in scheduler. The setup below fires `run_art_alerter.sh` every morning at 9am. The script self-regulates — it checks a `.last_run` marker file and exits silently if fewer than 60 days have passed. If your Mac was off on the due date, the job runs the next morning when you open it.
-
-### Step 1 — Install the plist
-
-```bash
-cp com.artalerter.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.artalerter.plist
-```
-
-### Step 2 — Set the start date
-
-Since the first run already happened manually, stamp today's date into the marker file so the script won't run again for 60 days:
-
-```bash
-touch /Users/josephbertino/Library/CloudStorage/Dropbox/Coding/Python/art-alerter/.last_run
-```
-
-### Verify it's loaded
-
-```bash
-launchctl list | grep artalerter
-```
-
-### Unload / disable
-
-```bash
-launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.artalerter.plist
-```
+Results are logged to `art_alerter.log`. An HTML digest is emailed when exhibitions are found — nothing is sent if there's nothing to report.
 
 ---
 
 ## File structure
 
 ```
+setup.sh              — one-command setup
 art_alerter.py        — main script
-artists.txt           — your artist watchlist (edit this)
-config.json           — credentials (gitignored, you create this)
-config.json.example   — credential template
-run_art_alerter.sh    — fcron wrapper script
+artists.txt           — your watchlist (gitignored, created by setup.sh)
+artists.txt.example   — watchlist template
+config.json           — credentials (gitignored, created by setup.sh)
+config.json.example   — credentials template
+run_art_alerter.sh    — launchd wrapper with 60-day interval check
+com.artalerter.plist  — launchd plist reference
 requirements.txt      — anthropic SDK
 art_alerter.log       — run log (created automatically, gitignored)
 ```
@@ -121,10 +67,10 @@ art_alerter.log       — run log (created automatically, gitignored)
 ## Troubleshooting
 
 **No exhibitions found for an artist**
-Some artists may have no current shows in the search area, or announcements haven't been indexed yet. This is expected — the agent searches what's publicly available.
+Some artists may have no current shows in the search area, or the announcement hasn't been indexed yet. This is expected — the agent searches what's publicly available.
 
 **API error 400: credit balance too low**
-Top up at [console.anthropic.com](https://console.anthropic.com) → Plans & Billing. The run will continue for other artists; the failed artist logs an error and is skipped.
+Top up at [console.anthropic.com](https://console.anthropic.com) → Plans & Billing. The run continues for other artists; the failed artist is logged and skipped.
 
 **Email not arriving**
 - Confirm your Gmail app password is correct in `config.json`
@@ -133,12 +79,12 @@ Top up at [console.anthropic.com](https://console.anthropic.com) → Plans & Bil
 
 **launchd job not running**
 ```bash
-# Check it's loaded
+# Check it's registered
 launchctl list | grep artalerter
 
-# Check when .last_run was last modified
-stat /Users/josephbertino/Library/CloudStorage/Dropbox/Coding/Python/art-alerter/.last_run
-
-# Force a run now (temporarily rename marker so the script thinks it's due)
+# Force a run now
 mv .last_run .last_run.bak && ./run_art_alerter.sh && mv .last_run.bak .last_run
+
+# Unload the scheduler
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.artalerter.plist
 ```
