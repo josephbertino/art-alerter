@@ -94,7 +94,13 @@ REPORT_EXHIBITIONS_TOOL = {
 def _build_system_prompt(today: datetime.date, cutoff: datetime.date) -> str:
     return f"""You are an art exhibition research assistant. Today's date is {today.strftime('%B %d, %Y')}.
 
-Your task: Search the web for current and upcoming art exhibitions by the given artist.
+Your task: Search the web for current and upcoming art exhibitions featuring the given artist.
+
+This includes ALL exhibition types:
+- Solo exhibitions dedicated to the artist
+- Group exhibitions and thematic shows where the artist is a featured participant
+- Museum surveys or retrospectives that prominently feature the artist's work
+- Art fairs or gallery presentations that include the artist's work
 
 INCLUSION CRITERIA — include an exhibition if ANY of the following are true:
 - It is currently on view (opened before today and has not yet closed)
