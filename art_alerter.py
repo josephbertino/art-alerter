@@ -218,12 +218,12 @@ def build_html_email(exhibitions: list[dict]) -> str | None:
         for ex in shows:
             url = ex.get("url", "").strip()
             if url:
-                more_info = f'<a href="{url}" style="color: #555;">{url}</a>'
+                more_info = f'<a href="{url}" style="color: #0047bb;">{url}</a>'
             else:
                 more_info = f'{ex["venue"]}'
 
             show_blocks.append(f"""
-        <div style="margin: 15px 0; padding: 15px; background: #f9f9f9; border-left: 3px solid #444;">
+        <div style="margin: 15px 0; padding: 15px; background: #f9f9f9; border-left: 3px solid #0047bb;">
           <div style="font-size: 17px; font-weight: bold; margin-bottom: 6px;">{ex["title"]}</div>
           <div style="margin-bottom: 4px;"><strong>Venue:</strong> {ex["venue"]}, {ex["city"]}, {ex["state"]}</div>
           <div style="margin-bottom: 4px;"><strong>Dates:</strong> {ex["dates"]}</div>
@@ -241,7 +241,7 @@ def build_html_email(exhibitions: list[dict]) -> str | None:
     return f"""<!DOCTYPE html>
 <html>
 <body style="font-family: Georgia, serif; max-width: 680px; margin: 0 auto; padding: 24px; color: #333;">
-  <h1 style="font-size: 24px; color: #1a1a1a; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 4px;">
+  <h1 style="font-size: 24px; color: #1a1a1a; border-bottom: 3px solid #0047bb; padding-bottom: 10px; margin-bottom: 4px;">
     🎨 Art Exhibition Alert
   </h1>
   <p style="color: #888; font-size: 13px; margin-top: 4px; margin-bottom: 28px;">
