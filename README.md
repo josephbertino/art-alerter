@@ -46,12 +46,12 @@ Edit `config.json` with your real credentials:
 
 ### 4. Edit your artist watchlist
 
-Edit `artists.txt` — one artist name per line, blank lines are ignored:
+Edit `artists.txt` — one artist name per line. Blank lines are ignored. Prefix a line with `#` to comment it out without deleting it:
 
 ```
 Ed Ruscha
 Julie Mehretu
-Donald Judd
+# Donald Judd     ← skipped, won't be searched this run
 ```
 
 ### 5. Run manually to verify
@@ -65,55 +65,35 @@ The run takes roughly 1 minute per artist (conservative rate limiting). Results 
 
 ---
 
-## Scheduling with fcron
+## Scheduling with launchd
 
-fcron runs jobs on a schedule and catches up on missed runs if your Mac was off — ideal for a laptop that isn't always on.
+launchd is macOS's built-in scheduler. The setup below fires `run_art_alerter.sh` every morning at 9am. The script self-regulates — it checks a `.last_run` marker file and exits silently if fewer than 60 days have passed. If your Mac was off on the due date, the job runs the next morning when you open it.
 
-### Install fcron
-
-```bash
-# Homebrew
-brew install fcron
-
-# or MacPorts
-sudo port install fcron
-```
-
-### Start the fcron daemon
+### Step 1 — Install the plist
 
 ```bash
-# Homebrew
-sudo brew services start fcron
-
-# MacPorts
-sudo launchctl load -w /Library/LaunchDaemons/org.macports.fcron.plist
+cp com.artalerter.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.artalerter.plist
 ```
 
-### Schedule the monthly run
+### Step 2 — Set the start date
+
+Since the first run already happened manually, stamp today's date into the marker file so the script won't run again for 60 days:
 
 ```bash
-fcrontab -e
+touch /Users/josephbertino/Library/CloudStorage/Dropbox/Coding/Python/art-alerter/.last_run
 ```
 
-Add this line (update the path to match your repo location):
-
-```
-@ 60d /path/to/art-alerter/run_art_alerter.sh
-```
-
-- `@ 60d` means "run every 60 days; if the machine was off when it was due, run at next opportunity"
-- `run_art_alerter.sh` activates the venv and runs the script — no manual activation needed
-
-Save and verify:
+### Verify it's loaded
 
 ```bash
-fcrontab -l
+launchctl list | grep artalerter
 ```
 
-### Verify fcron is running
+### Unload / disable
 
 ```bash
-ps aux | grep fcron
+launchctl unload ~/Library/LaunchAgents/com.artalerter.plist
 ```
 
 ---
@@ -145,14 +125,14 @@ Top up at [console.anthropic.com](https://console.anthropic.com) → Plans & Bil
 - Check that 2-Step Verification is enabled on your Google Account
 - Check `art_alerter.log` for SMTP errors
 
-**fcron job not running**
+**launchd job not running**
 ```bash
-# Check daemon is running
-ps aux | grep fcron
+# Check it's loaded
+launchctl list | grep artalerter
 
-# List scheduled jobs
-fcrontab -l
+# Check when .last_run was last modified
+stat /Users/josephbertino/Library/CloudStorage/Dropbox/Coding/Python/art-alerter/.last_run
 
-# Check fcron log
-tail -f /var/log/fcron.log
+# Force a run now (temporarily rename marker so the script thinks it's due)
+mv .last_run .last_run.bak && ./run_art_alerter.sh && mv .last_run.bak .last_run
 ```
