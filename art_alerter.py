@@ -19,7 +19,6 @@ CONFIG_FILE = "config.json"
 LOG_FILE = "art_alerter.log"
 LOOKAHEAD_DAYS = 90  # ~3 months
 REQUEST_DELAY_SECONDS = 60  # conservative; accuracy over speed
-RECIPIENT_EMAIL = "joseph.bertino@gmail.com"
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -281,8 +280,8 @@ class EmailSender:
 
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
-        msg["From"] = RECIPIENT_EMAIL
-        msg["To"] = RECIPIENT_EMAIL
+        msg["From"] = self.gmail_address
+        msg["To"] = self.gmail_address
         msg.attach(MIMEText(html, "html"))
 
         with smtplib.SMTP("smtp.gmail.com", 587) as server:
