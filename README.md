@@ -73,7 +73,7 @@ launchd is macOS's built-in scheduler. The setup below fires `run_art_alerter.sh
 
 ```bash
 cp com.artalerter.plist ~/Library/LaunchAgents/
-launchctl load ~/Library/LaunchAgents/com.artalerter.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.artalerter.plist
 ```
 
 ### Step 2 — Set the start date
@@ -93,7 +93,7 @@ launchctl list | grep artalerter
 ### Unload / disable
 
 ```bash
-launchctl unload ~/Library/LaunchAgents/com.artalerter.plist
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.artalerter.plist
 ```
 
 ---
