@@ -302,7 +302,7 @@ def load_artists(path: str) -> list[str]:
         logger.error(f"Artists file not found: {path}")
         return []
     with open(path, encoding="utf-8") as f:
-        artists = [line.strip() for line in f if line.strip()]
+        artists = [line.strip() for line in f if line.strip() and not line.strip().startswith("#")]
     if not artists:
         logger.error(f"No artists found in {path}")
     return artists
