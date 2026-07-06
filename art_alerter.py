@@ -18,7 +18,7 @@ ARTISTS_FILE = "artists.txt"
 CONFIG_FILE = "config.json"
 LOG_FILE = "art_alerter.log"
 LOOKAHEAD_DAYS = 90  # ~3 months
-REQUEST_DELAY_SECONDS = 60  # conservative; accuracy over speed
+REQUEST_DELAY_SECONDS = 45  # conservative; accuracy over speed
 
 # ---------------------------------------------------------------------------
 # Logging
