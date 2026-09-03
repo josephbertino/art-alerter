@@ -7,7 +7,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/bash</string>
-        <string>/Users/josephbertino/Library/CloudStorage/Dropbox/Coding/art-alerter/run_art_alerter.sh</string>
+        <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/run_art_alerter.sh</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>
@@ -17,8 +17,8 @@
         <integer>0</integer>
     </dict>
     <key>StandardOutPath</key>
-    <string>/Users/josephbertino/Library/CloudStorage/Dropbox/Coding/art-alerter/art_alerter.log</string>
+    <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/art_alerter.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/josephbertino/Library/CloudStorage/Dropbox/Coding/art-alerter/art_alerter.log</string>
+    <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/art_alerter.log</string>
 </dict>
 </plist>

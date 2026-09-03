@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(update-config)",
+      "WebSearch",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(chmod +x /Users/josephbertino/Desktop/Workspace/Projects/art-alerter/run_art_alerter.sh)",
+      "Bash(python3 *)",
+      "Bash(pip install *)",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(.venv/bin/python3 *)",
+      "Bash(open *)",
+      "Bash(brew list *)",
+      "Bash(port installed *)",
+      "Read(//opt/homebrew/bin/**)",
+      "Bash(brew info *)",
+      "Bash(brew search *)",
+      "Bash(port version *)",
+      "Bash(plutil -lint ~/Library/LaunchAgents/com.artalerter.plist)",
+      "Bash(plutil -lint /Users/josephbertino/Desktop/Workspace/Projects/art-alerter/com.artalerter.plist)",
+      "Bash(git rm *)",
+      "Bash(chmod +x /Users/josephbertino/Desktop/Workspace/Projects/art-alerter/setup.sh)",
+      "Bash(bash -n /Users/josephbertino/Desktop/Workspace/Projects/art-alerter/setup.sh)",
+      "Bash(git push *)",
+      "Bash(gh api *)",
+      "Bash(grep -E '\\(api_key|password|secret\\).*:.*\"[^\"]{10,}\"')"
+    ]
+  }
+}
