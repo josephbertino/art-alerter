@@ -85,7 +85,7 @@ Top up at [console.anthropic.com](https://console.anthropic.com) → Plans & Bil
 Check `art_alerter.log` first. If it says `Operation not permitted`, macOS is blocking the launcher from the project folder. Allow `art-alerter-launcher` under System Settings → Privacy & Security → Files & Folders, or add it to Full Disk Access. Rebuilding the launcher makes it a new program to macOS, so this can come back after `launcher.c` changes.
 
 ```bash
-# Check it's registered; the second column is the last exit code
+# Check it's registered
 launchctl list | grep artalerter
 
 # Force a run now
