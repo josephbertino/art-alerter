@@ -16,8 +16,8 @@
         <integer>0</integer>
     </dict>
     <key>StandardOutPath</key>
-    <string>/Users/josephbertino/Library/Logs/art-alerter.log</string>
+    <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/art_alerter.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/josephbertino/Library/Logs/art-alerter.log</string>
+    <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/art_alerter.log</string>
 </dict>
 </plist>

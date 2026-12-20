@@ -45,7 +45,7 @@ source .venv/bin/activate
 python3 art_alerter.py
 ```
 
-Results are logged to `art_alerter.log`. launchd's own output, including any error from before Python starts, goes to `~/Library/Logs/art-alerter.log`. An HTML digest is emailed when exhibitions are found — nothing is sent if there's nothing to report.
+Results are logged to `art_alerter.log`. An HTML digest is emailed when exhibitions are found — nothing is sent if there's nothing to report.
 
 ---
 
@@ -82,7 +82,7 @@ Top up at [console.anthropic.com](https://console.anthropic.com) → Plans & Bil
 
 **launchd job not running**
 
-Check `~/Library/Logs/art-alerter.log` first. If it says `Operation not permitted`, macOS is blocking the launcher from the project folder. Allow `art-alerter-launcher` under System Settings → Privacy & Security → Files & Folders, or add it to Full Disk Access. Rebuilding the launcher makes it a new program to macOS, so this can come back after `launcher.c` changes.
+Check `art_alerter.log` first. If it says `Operation not permitted`, macOS is blocking the launcher from the project folder. Allow `art-alerter-launcher` under System Settings → Privacy & Security → Files & Folders, or add it to Full Disk Access. Rebuilding the launcher makes it a new program to macOS, so this can come back after `launcher.c` changes.
 
 ```bash
 # Check it's registered; the second column is the last exit code

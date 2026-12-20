@@ -100,10 +100,7 @@ step "Installing launchd scheduler..."
 PLIST_LABEL="com.artalerter"
 PLIST_DEST="$HOME/Library/LaunchAgents/$PLIST_LABEL.plist"
 
-# launchd can't open a log file on the Desktop that it didn't create itself.
-LAUNCHD_LOG="$HOME/Library/Logs/art-alerter.log"
-
-mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+mkdir -p "$HOME/Library/LaunchAgents"
 
 cat > "$PLIST_DEST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -124,9 +121,9 @@ cat > "$PLIST_DEST" <<PLIST
         <integer>0</integer>
     </dict>
     <key>StandardOutPath</key>
-    <string>$LAUNCHD_LOG</string>
+    <string>$SCRIPT_DIR/art_alerter.log</string>
     <key>StandardErrorPath</key>
-    <string>$LAUNCHD_LOG</string>
+    <string>$SCRIPT_DIR/art_alerter.log</string>
 </dict>
 </plist>
 PLIST
