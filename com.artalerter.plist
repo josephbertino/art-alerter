@@ -6,8 +6,7 @@
     <string>com.artalerter</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/bash</string>
-        <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/run_art_alerter.sh</string>
+        <string>/Users/josephbertino/Library/Application Support/art-alerter/art-alerter-launcher</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>
@@ -17,8 +16,8 @@
         <integer>0</integer>
     </dict>
     <key>StandardOutPath</key>
-    <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/art_alerter.log</string>
+    <string>/Users/josephbertino/Library/Logs/art-alerter.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/josephbertino/Desktop/Workspace/Projects/art-alerter/art_alerter.log</string>
+    <string>/Users/josephbertino/Library/Logs/art-alerter.log</string>
 </dict>
 </plist>

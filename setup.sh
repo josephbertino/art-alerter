@@ -77,13 +77,33 @@ fi
 # ── Permissions ────────────────────────────────────────────────────────────────
 chmod +x run_art_alerter.sh
 
+# ── Launcher ───────────────────────────────────────────────────────────────────
+# launchd runs this instead of /bin/bash, which macOS blocks from reading ~/Desktop.
+# Built only if missing, because a rebuilt launcher may lose its folder access.
+# Delete it to force a rebuild after changing launcher.c.
+step "Building launcher..."
+
+LAUNCHER_DIR="$HOME/Library/Application Support/art-alerter"
+LAUNCHER="$LAUNCHER_DIR/art-alerter-launcher"
+
+if [ -x "$LAUNCHER" ]; then
+    ok "Launcher already built"
+else
+    mkdir -p "$LAUNCHER_DIR"
+    clang -O2 -o "$LAUNCHER" launcher.c
+    ok "Launcher built at $LAUNCHER"
+fi
+
 # ── launchd ────────────────────────────────────────────────────────────────────
 step "Installing launchd scheduler..."
 
 PLIST_LABEL="com.artalerter"
 PLIST_DEST="$HOME/Library/LaunchAgents/$PLIST_LABEL.plist"
 
-mkdir -p "$HOME/Library/LaunchAgents"
+# launchd can't open a log file on the Desktop that it didn't create itself.
+LAUNCHD_LOG="$HOME/Library/Logs/art-alerter.log"
+
+mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 
 cat > "$PLIST_DEST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -94,8 +114,7 @@ cat > "$PLIST_DEST" <<PLIST
     <string>$PLIST_LABEL</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/bash</string>
-        <string>$SCRIPT_DIR/run_art_alerter.sh</string>
+        <string>$LAUNCHER</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>
@@ -105,9 +124,9 @@ cat > "$PLIST_DEST" <<PLIST
         <integer>0</integer>
     </dict>
     <key>StandardOutPath</key>
-    <string>$SCRIPT_DIR/art_alerter.log</string>
+    <string>$LAUNCHD_LOG</string>
     <key>StandardErrorPath</key>
-    <string>$SCRIPT_DIR/art_alerter.log</string>
+    <string>$LAUNCHD_LOG</string>
 </dict>
 </plist>
 PLIST
